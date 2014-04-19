@@ -11,10 +11,10 @@ IP addresses can be created either directly by instantiating `IPv4` or `IPv6`, o
 
 ```php
 $ip = new IPv4('192.168.0.1');
-$ip = new IPv6('2001::db8::');
+$ip = new IPv6('2001:db8::');
 
 $ip = IP::create('192.168.0.1'); // return IPv4
-$ip = IP::create('12001::db8::'); // return IPv6
+$ip = IP::create('2001:db8::'); // return IPv6
 ```
 
 It's also possible to create an IP address object from various types:
@@ -92,7 +92,6 @@ echo $ip->bit_and('255.255.0.0'); // 127.0.0.0
 | `getVersion()` | Return the IP version (4 or 6) |
 | `isPrivate()`  | Return `true` if the address is allocated for private networks |
 | `isPublic()`  | Return `true` if the address is allocated for public networks |
-| `isIn($block)`  | Return `true` if the address is in the given block (see below) |
 
 ## Blocks (networks)
 
@@ -123,19 +122,73 @@ $block = IPBlock::create('128.0.0.0/16'); // IPv4Block
 | `getLastIp()` | Return the last IP of the block. (alias `getBroadcastAddress()`) |
 | `getMask()` | Return the net mask (IP object) |
 | `getDelta()` | Return the delta to last IP of the block, aka "host mask" (IP object) |
+| `getNbAddresses()` | Return the number of IP addresses in block. Because this number can be huge, this returns a numeric string, not an actual integer. |
 
 Example:
 
 ```php
-$ipv4block = new IPv4Block('128.0.0.0/16');
-echo "Mask = ",$ipv4block->getMask(); // 255.255.0.0
-echo "Delta = ",$ipv4block->getDelta(); // 0.0.255.255
-echo "First IP = ",$ipv4block->getFirstIp(); // 128.0.0.0
-echo "Last IP = ",$ipv4block->getLastIp(); // 128.0.255.255
+$block = new IPv4Block('128.0.0.0/16');
+echo $block->getMask(); // 255.255.0.0
+echo $block->getDelta(); // 0.0.255.255
+echo $block->getFirstIp(); // 128.0.0.0
+echo $block->getLastIp(); // 128.0.255.255
+echo $block->getNbAddresses(); // '65536'
 
-$ipv6block = new IPv6Block('2001:0db8::/32');
-echo "Mask = ",$ipv6block->getMask(); // ffff:ffff::
-echo "Delta = ",$ipv6block->getDelta(); // ::ffff:ffff:ffff:ffff:ffff:ffff
-echo "First IP = ",$ipv6block->getFirstIp(); // 2001:db8::
-echo "Last IP = ",$ipv6block->getLastIp(); // 2001:db8:ffff:ffff:ffff:ffff:ffff:ffff
+$block = new IPv6Block('2001:0db8::/32');
+echo $block->getMask(); // ffff:ffff::
+echo $block->getDelta(); // ::ffff:ffff:ffff:ffff:ffff:ffff
+echo $block->getFirstIp(); // 2001:db8::
+echo $block->getLastIp(); // 2001:db8:ffff:ffff:ffff:ffff:ffff:ffff
+echo $block->getNbAddresses(); // '79228162514264337593543950336'
 ```
+
+### Blocks as containers
+
+#### Operations
+
+IP blocks are containers for IP addresses or other IP blocks. You can test whether a block contains another block or IP, or is contained by another block using `contains` and `isIn`. The method `isIn` is also available for IP objects, to test if a given IP is in a given block.
+
+The method `overlaps` returns true if the block overlaps another block, whether is is bigger or smaller.
+
+```php
+$block = IPBlock::create('192.168.0.0/24');
+$block->contains('192.168.0.42'); // true
+$block->contains('192.168.1.0/24'); // false
+$block->isIn('192.168.0.0/16'); // true
+$block->overlaps('192.168.0.0/16'); // true
+
+$ip = IP::create('192.168.0.42');
+$ip->isIn($block); // true
+```
+
+#### Iterator and array access
+
+IP addresses contained in a block can be iterated with `foreach` directly using the block object.
+
+```php
+$block = IPBlock::create('192.168.0.0/24');
+foreach ( $block as $ip ) {
+    echo $ip,"\n";
+}
+// outputs:
+// 192.168.0.0
+// 192.168.0.1
+// 192.168.0.2
+// ...
+// 192.168.0.255
+```
+
+It's also possible to access an IP address directly using array notation.
+
+```php
+$block = IPBlock::create('192.168.0.0/24');
+echo $block[0]; // 192.168.0.0
+echo $block[42]; // 192.168.0.42
+
+$block = IPBlock::create('2001:db8::/32');
+echo $block['79228162514264337543950335']; // 2001:db8:41:8937:4bc6:a7ef:9abd:6fff
+```
+
+Trying to access an offset outside of the block will throw a `OutOfBoundsException`.
+
+Note: It's not possible to use array notation to set values inside the block.
