@@ -63,15 +63,33 @@ echo $ip->numeric(16); // '2a018200000000000000000000000000'
 
 ### Operations
 
+PHP doesn't support overloading of operators, so you have to call the methods directly. All methods accepts any data type that can be converted into a IP address.
+
+#### Arithmetic operators
+
 ```php
 $ip = new IPv4('127.0.0.0');
-echo $ip->plus(1),"\n"; // 127.0.0.1
-echo $ip->minus(1),"\n"; // 126.255.255.255
-echo $ip->bit_or('255.255.0.0'),"\n"; // 255.255.0.0
-echo $ip->bit_and('255.255.0.0'),"\n"; // 127.0.0.0
+echo $ip->plus(1); // 127.0.0.1
+echo $ip->minus(1); // 126.255.255.255
 ```
 
-### Methods
+Operators will throw a `OutOfBoundException` if you reach the boundaries of the given IP address (for example, trying to adding 1 to 255.255.255.255).
+
+#### Bitwise operators
+
+```php
+$ip = new IPv4('127.0.0.0');
+echo $ip->bit_or('255.255.0.0'); // 255.255.0.0
+echo $ip->bit_and('255.255.0.0'); // 127.0.0.0
+```
+
+### Other methods
+
+| Name           | Description   |
+| -------------- | ------------- |
+| `getVersion()` | Return the IP version (4 or 6) |
+| `isPrivate()`  | Return `true` if the address is allocated for private networks |
+| `isPublic()`  | Return `true` if the address is allocated for public networks |
 
 ## Networks
 
