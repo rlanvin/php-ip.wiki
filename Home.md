@@ -3,6 +3,8 @@ Please feel free to read the source code to find more documentation.
 
 ## IP Addresses
 
+The `IPv4` and `IPv6` objects provide a way to create and manipulate IP Addresses. They both inherit from `IP`.
+
 ### Creation
 
 IP addresses can be created either directly by instantiating `IPv4` or `IPv6`, or using the convenience factory method `IP::create($ip)`.
@@ -73,7 +75,7 @@ echo $ip->plus(1); // 127.0.0.1
 echo $ip->minus(1); // 126.255.255.255
 ```
 
-Operators will throw a `OutOfBoundException` if you reach the boundaries of the given IP address (for example, trying to adding 1 to 255.255.255.255).
+Operators will throw a `OutOfBoundException` if you reach the boundaries of the given IP address (for example, trying to add `1` to `255.255.255.255`).
 
 #### Bitwise operators
 
@@ -90,9 +92,50 @@ echo $ip->bit_and('255.255.0.0'); // 127.0.0.0
 | `getVersion()` | Return the IP version (4 or 6) |
 | `isPrivate()`  | Return `true` if the address is allocated for private networks |
 | `isPublic()`  | Return `true` if the address is allocated for public networks |
+| `isIn($block)`  | Return `true` if the address is in the given block (see below) |
 
-## Networks
+## Blocks (networks)
+
+The `IPv4Block` and `IPv6Block` objects provide a way to create and manipulate IP networks. They use the CIDR block notation (e.g. `192.168.0.0/24`). They both inherit from `IPBlock`.
 
 ### Creation
 
-### Operations
+Like IP addresses, blocks can be created either by instantiating directly `IPv4Block` or `IPv6Block`, or by using the convenience factory method `IPBlock::create()`.
+
+```php
+$block = new IPv4Block('128.0.0.0/16');
+$block = new IPv4Block('128.0.0.0', '16'); // alternate way of calling the constructor
+
+$block = new IPv6Block('2001:0db8::/32');
+$block = new IPv6Block('2001:0db8::', '32'); // alternate way of calling the constructor
+
+$block = IPBlock::create('128.0.0.0/16'); // IPv4Block
+```
+
+* The IP parameter can be anything that can be converted into an IP address (string, integer, etc.)
+* The prefix must be an integer between 0 and 32 (IPv4) or 0 and 128 (IPv6)
+
+### Basic methods
+
+| Name           | Description   |
+| -------------- | ------------- |
+| `getFirstIp()` | Return the first IP of the block. (alias `getNetworkAddress()`) |
+| `getLastIp()` | Return the last IP of the block. (alias `getBroadcastAddress()`) |
+| `getMask()` | Return the net mask (IP object) |
+| `getDelta()` | Return the delta to last IP of the block, aka "host mask" (IP object) |
+
+Example:
+
+```php
+$ipv4block = new IPv4Block('128.0.0.0/16');
+echo "Mask = ",$ipv4block->getMask(); // 255.255.0.0
+echo "Delta = ",$ipv4block->getDelta(); // 0.0.255.255
+echo "First IP = ",$ipv4block->getFirstIp(); // 128.0.0.0
+echo "Last IP = ",$ipv4block->getLastIp(); // 128.0.255.255
+
+$ipv6block = new IPv6Block('2001:0db8::/32');
+echo "Mask = ",$ipv6block->getMask(); // ffff:ffff::
+echo "Delta = ",$ipv6block->getDelta(); // ::ffff:ffff:ffff:ffff:ffff:ffff
+echo "First IP = ",$ipv6block->getFirstIp(); // 2001:db8::
+echo "Last IP = ",$ipv6block->getLastIp(); // 2001:db8:ffff:ffff:ffff:ffff:ffff:ffff
+```
