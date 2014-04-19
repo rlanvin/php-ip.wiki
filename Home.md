@@ -1,19 +1,18 @@
-# IPv4 IPv6 manipulation library for PHP
-
+IPv4/IPv6 manipulation library for PHP.
 Please feel free to read the source code to find more documentation.
 
 ## IP Addresses
 
 ### Creation
 
-IP addresses can be created either directly by instantiating `IPv4` or `IPv6`, or using the factory method `IP::create($ip)`.
+IP addresses can be created either directly by instantiating `IPv4` or `IPv6`, or using the convenience factory method `IP::create($ip)`.
 
 ```php
 $ip = new IPv4('192.168.0.1');
 $ip = new IPv6('2001::db8::');
 
 $ip = IP::create('192.168.0.1'); // return IPv4
-$ip = IP::create('12001::db8::'); // return IPv4
+$ip = IP::create('12001::db8::'); // return IPv6
 ```
 
 It's also possible to create an IP address object from various types:
@@ -22,11 +21,55 @@ It's also possible to create an IP address object from various types:
 * A binary string (such as the result of `inet_pton`). Binary strings must be exactly 4 chars (32 bits) for IPv4 and 16 chars (128 bits) for IPv6.
 * A GMP ressource number (IPv6 only).
 
-A `InvalidArgumentException` will be thrown in the value provided cannot be converted as an IP address.
+```php
+$ip = IP::create(294967295); // 17.148.215.255
+$ip = IP::create("\000\000\000*"): // 0.0.0.42
+```
 
-### Conversions to string and integer
+A `InvalidArgumentException` will be thrown in the value provided cannot be converted into an IP address.
 
-### Operators
+### Converting to string and integer
+
+IPv4 and IPv6 objects are convertible to string by default. You can also explicitly generate a string representation with `humanReadable()` method.
+
+```php
+$ip = new IPv4(294967295);
+echo $ip; // 17.148.215.255
+
+$ip = new IPv6('2a01:8200::');
+echo $ip; // 2a01:8200::
+
+// IPv6 has additional parameter $compress
+echo $ip->humanReadable(false); // 2a01:8200:0000:0000:0000:0000:0000:0000
+```
+
+Conversion to integer is done with the `numeric()` method. Due the limits of the integer type in PHP, this method will return a numeric string, not an actual integer.
+
+This method accepts an optional parameter `$base`. Default is to return in base 10 (decimal).
+
+```php
+$ip = new IPv4('127.0.0.0');
+echo $ip->numeric(); // '2130706432'
+
+echo $ip->numeric(2); // '1111111000000000000000000000000'
+echo $ip->numeric(16); // '7f000000'
+
+$ip = new IPv6('2a01:8200::');
+echo $ip->numeric(); // '55835404833073476206743540170770874368'
+
+echo $ip->numeric(2); // '101010000000011000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+echo $ip->numeric(16); // '2a018200000000000000000000000000'
+```
+
+### Operations
+
+```php
+$ip = new IPv4('127.0.0.0');
+echo $ip->plus(1),"\n"; // 127.0.0.1
+echo $ip->minus(1),"\n"; // 126.255.255.255
+echo $ip->bit_or('255.255.0.0'),"\n"; // 255.255.0.0
+echo $ip->bit_and('255.255.0.0'),"\n"; // 127.0.0.0
+```
 
 ### Methods
 
