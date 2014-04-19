@@ -1,5 +1,6 @@
-IPv4/IPv6 manipulation library for PHP.
-Please feel free to read the source code to find more documentation.
+IPv4/IPv6 manipulation library for PHP. This library (and documentation) is heavily inspired by Python [ipaddress](https://docs.python.org/dev/library/ipaddress.html).
+
+Feel free to read the source code for more info!
 
 ## IP Addresses
 
@@ -12,6 +13,8 @@ IP addresses can be created either directly by instantiating `IPv4` or `IPv6`, o
 ```php
 $ip = new IPv4('192.168.0.1');
 $ip = new IPv6('2001:db8::');
+$ip = new IPv6('::192.168.0.0'); // IPV4-mapped IPv6
+$ip = new IPv6('::ffff:192.168.0.0'); // IPV4-mapped IPv6
 
 $ip = IP::create('192.168.0.1'); // return IPv4
 $ip = IP::create('2001:db8::'); // return IPv6
@@ -21,7 +24,7 @@ It's also possible to create an IP address object from various types:
 
 * An signed integer (such as the result of `ip2long`), a double containing an signed/unsigned integer value, or an string containing an unsigned integer value. In the factory method, integers less than 2^32 will be considered to be IPv4 by default.
 * A binary string (such as the result of `inet_pton`). Binary strings must be exactly 4 chars (32 bits) for IPv4 and 16 chars (128 bits) for IPv6.
-* A GMP ressource number (IPv6 only).
+* A GMP ressource number.
 
 ```php
 $ip = IP::create(294967295); // 17.148.215.255
@@ -30,20 +33,29 @@ $ip = IP::create("\000\000\000*"): // 0.0.0.42
 
 A `InvalidArgumentException` will be thrown in the value provided cannot be converted into an IP address.
 
-### Converting to string and integer
+### Converting to string
 
-IPv4 and IPv6 objects are convertible to string by default. You can also explicitly generate a string representation with `humanReadable()` method.
+IPv4 and IPv6 objects are convertible to string by default. You can also explicitly generate a string representation with `humanReadable($compress)` method. The parameter `$compress` (default `true`) indicates whether or not to display a short version of the address.
 
 ```php
 $ip = new IPv4(294967295);
 echo $ip; // 17.148.215.255
+echo $ip->humanReadable(false); // 017.148.215.255
 
 $ip = new IPv6('2a01:8200::');
 echo $ip; // 2a01:8200::
-
-// IPv6 has additional parameter $compress
 echo $ip->humanReadable(false); // 2a01:8200:0000:0000:0000:0000:0000:0000
 ```
+
+Note: IPv4-mapped IPv6 will be displayed as plain IPv6 in uncompressed mode.
+
+```php
+$ip = new IPv6('::ffff:192.168.0.0');
+echo $ip; // ::ffff:192.168.0.0
+echo $ip->humanReadable(false),"\n"; // but 0000:0000:0000:0000:0000:ffff:c0a8:0000
+```
+
+### Converting to integer
 
 Conversion to integer is done with the `numeric()` method. Due the limits of the integer type in PHP, this method will return a numeric string, not an actual integer.
 
@@ -142,9 +154,19 @@ echo $block->getLastIp(); // 2001:db8:ffff:ffff:ffff:ffff:ffff:ffff
 echo $block->getNbAddresses(); // '79228162514264337593543950336'
 ```
 
-### Blocks as containers
+### Arithmetic operators
 
-#### Operations
+Like IP addresses, you can make addition and subtractions with blocks. You cannot however do bitwise operations.
+
+```php
+$block = new IPv4Block('192.168.0.0/24');
+echo $block->plus(42); // 192.168.42.0/24
+echo $block->minus(42); // 192.167.214.0/24
+```
+
+Operators will throw a `OutOfBoundException` if you reach the boundaries of the given IP version (for example, if you try to add `256` to `255.255.255.0/24`).
+
+### Blocks as containers
 
 IP blocks are containers for IP addresses or other IP blocks. You can test whether a block contains another block or IP, or is contained by another block using `contains` and `isIn`. The method `isIn` is also available for IP objects, to test if a given IP is in a given block.
 
@@ -192,3 +214,22 @@ echo $block['79228162514264337543950335']; // 2001:db8:41:8937:4bc6:a7ef:9abd:6f
 Trying to access an offset outside of the block will throw a `OutOfBoundsException`.
 
 Note: It's not possible to use array notation to set values inside the block.
+
+#### Subnetworks
+
+Blocks can be split into smaller blocks with the `split($prefix)` method. This method returns a `IPBlockIterator` object, so you can loop with `foreach`. The value of `$prefix` must be greater than the current block prefix. For example, you can split a /16 into /24, but not the other way around. Note that `$prefix` accepts an optional leading '/', e.g. you can pass "/24" instead of "24" if you find it clearer.
+
+```php
+$blocks = IPBlock::create('192.168.0.0/16')->split('/24');
+echo $blocks->count(),"\n"; // 256
+
+foreach ( $blocks as $block ) {
+	echo $block,"\n";
+}
+// outputs:
+// 192.168.0.0/24
+// 192.168.1.0/24
+// 192.168.2.0/24
+// ...
+// 192.168.255.0/24
+```
