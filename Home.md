@@ -22,9 +22,13 @@ $ip = IP::create('2001:db8::'); // return IPv6
 
 It's also possible to create an IP address object from various types:
 
-* An signed integer (such as the result of `ip2long`), a double containing an signed/unsigned integer value, or an string containing an unsigned integer value. In the factory method, integers less than 2^32 will be considered to be IPv4 by default.
+* An signed decimal integer (such as the result of `ip2long`). Negative integers will be converted to unsigned positive.
+* A float/double containing an positive decimal integer value (a negative float/double will not be considered valid).
+* A numeric string containing an positive decimal integer value (a string containing a negative integer will not be accepted).
 * A binary string (such as the result of `inet_pton`). Binary strings must be exactly 4 chars (32 bits) for IPv4 and 16 chars (128 bits) for IPv6.
-* A GMP ressource number.
+* A GMP resource.
+
+Note: When passing a numeric type to `IP::create()`, integers less than 2^32 will be considered to be IPv4 by default.
 
 ```php
 $ip = IP::create(294967295); // 17.148.215.255
