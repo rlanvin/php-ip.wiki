@@ -1,10 +1,22 @@
-IPv4/IPv6 manipulation library for PHP. This library (and documentation) is heavily inspired by Python [ipaddress](https://docs.python.org/dev/library/ipaddress.html).
+IPv4/IPv6 manipulation library for PHP. This library is inspired by Python [ipaddress](https://docs.python.org/dev/library/ipaddress.html).
 
 Feel free to read the source code for more info!
 
 ## IP Addresses
 
 The `IPv4` and `IPv6` objects provide a way to create and manipulate IP Addresses. They both inherit from `IP`.
+
+<pre>
+      +------+
+      |  IP  |
+      +------+
+        |  |
+    +---+  +---+
+    |          |
++------+    +------+
+| IPv4 |    | IPv6 |
++------+    +------+
+</pre>
 
 ### Creation
 
@@ -112,6 +124,18 @@ echo $ip->bit_and('255.255.0.0'); // 127.0.0.0
 ## Blocks (networks)
 
 The `IPv4Block` and `IPv6Block` objects provide a way to create and manipulate IP networks. They use the CIDR block notation (e.g. `192.168.0.0/24`). They both inherit from `IPBlock`.
+
+<pre>
+         +-----------+
+         |  IPBlock  |
+         +-----------+
+             |  |
+      +------+  +------+
+      |                |
++-----------+    +-----------+
+| IPv4Block |    | IPv6Block |
++-----------+    +-----------+
+</pre>
 
 ### Creation
 
