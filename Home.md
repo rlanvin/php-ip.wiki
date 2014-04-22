@@ -91,6 +91,15 @@ echo $ip->numeric(2); // '101010000000011000001000000000000000000000000000000000
 echo $ip->numeric(16); // '2a018200000000000000000000000000'
 ```
 
+### Converting to binary
+
+The `binary()` method returns the IP address as a binary string, identical to what `inet_pton` would return. This could be used to insert into a MySQL `VARBINARY` field for example.
+
+```php
+$ip = new IPv6('2a01:8200::');
+$ip->binary(); // this is a binary string
+```
+
 ### Operations
 
 PHP doesn't support overloading of operators, so you have to call the methods directly. All methods accepts any data type that can be converted into a IP address.
@@ -243,12 +252,12 @@ Trying to access an offset outside of the block will throw a `OutOfBoundsExcepti
 
 Note: It's not possible to use array notation to set values inside the block.
 
-#### Subnetworks
+#### Sublocks
 
-Blocks can be split into smaller blocks with the `split($prefix)` method. This method returns a `IPBlockIterator` object, so you can loop with `foreach`. The value of `$prefix` must be greater than the current block prefix. For example, you can split a /16 into /24, but not the other way around. Note that `$prefix` accepts an optional leading '/', e.g. you can pass "/24" instead of "24" if you find it clearer.
+Blocks can be split into smaller blocks with the `getSubblocks($prefix)` method. This method returns a `IPBlockIterator` object, so you can loop with `foreach`. The value of `$prefix` must be greater than the current block prefix. For example, you can split a /16 into /24, but not the other way around. Note that `$prefix` accepts an optional leading '/', e.g. you can pass "/24" instead of "24" if you find it clearer.
 
 ```php
-$blocks = IPBlock::create('192.168.0.0/16')->split('/24');
+$blocks = IPBlock::create('192.168.0.0/16')->getSubblocks('/24');
 echo $blocks->count(),"\n"; // 256
 
 foreach ( $blocks as $block ) {
@@ -260,4 +269,13 @@ foreach ( $blocks as $block ) {
 // 192.168.2.0/24
 // ...
 // 192.168.255.0/24
+```
+
+#### Superblock
+
+The block containing the current block can be get with `getSuper($prefix)`.
+
+```php
+$block = IPBlock::create('192.168.42.0/24');
+echo $block->getSuper('/16'); // 192.168.0.0
 ```
