@@ -191,7 +191,8 @@ echo $ip->bit_negate(); // 128.255.255.255
 | Name           | Description   |
 | -------------- | ------------- |
 | `getVersion()` | Return the IP version (4 or 6) |
-| `isPrivate()`  | Return `true` if the address is allocated for private networks |
+| `isReserved()`  | Return `true` if the address is reserved in the IANA special-purpose address registry |
+| `isPrivate()`  | Return `true` if the address is specifically reserved for private (forwardable, non globally routable) networks |
 | `isPublic()`  | Return `true` if the address is allocated for public networks |
 | `reversePointer()` | The name of the reverse DNS PTR record for the IP address. Example `IP::create('212.212.204.85')->reversePointer(); // '85.204.212.212.in-addr.arpa.` |
 | `isLinkLocal()` | Return `true` if the address is a link-local addresses |
@@ -238,7 +239,8 @@ These methods are available statically on `IPv4Block` and `IPv6Block` classes.
 
 | Name           | Description   |
 | -------------- | ------------- |
-| `getPrivateBlocks()` | Return an array containing all the private blocks defined in this version of the IP protocol |
+| `getReservedBlocks()` | Return an array containing all the reserved blocks defined in this version of the IP protocol as per the IANA special-purpose address registry |
+| `getPrivateBlocks()` | Return an array containing all only the private (forwardable, non globally routable) blocks defined in this version of the IP protocol |
 | `getLoopbackBlock()` | Return the loopback block of this version of the IP protocol |
 | `getLinkLocalBlock()` | Return the link-local block of this version of the IP protocol. |
 
