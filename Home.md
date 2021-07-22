@@ -112,8 +112,8 @@ A `InvalidArgumentException` will be thrown in the value provided cannot be conv
 
 ### Converting to string
 
-IPv4 and IPv6 objects are convertible to string by default. You can also explicitly generate a string representation with `humanReadable($compress)` method.
-The parameter `$compress` (default `true`) indicates whether or not to display a short version of the address.
+IPv4 and IPv6 objects are convertible to string by default. You can also explicitly generate a string representation with `humanReadable($short_form)` method.
+The parameter `$short_form` (default `true`) indicates whether or not to display a short version of the address.
 
 ```php
 $ip = new IPv4(294967295);
